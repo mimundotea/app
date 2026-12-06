@@ -1,0 +1,31 @@
+/* R70.27 – local orbital splash. Only transform and opacity animate. */
+#mmtOrbitalSplash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility 0s linear .18s;isolation:isolate;overflow:visible;box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;color:#124e60;width:100%;height:100%;max-width:none;max-height:none}
+#mmtOrbitalSplash.mmt-visible{opacity:1;visibility:visible;transition:opacity .18s ease,visibility 0s}
+#mmtOrbitalSplash.mmt-boot{background:radial-gradient(ellipse at 50% 45%,#f4ffff 0%,#e7f5fa 39%,#c5e0ea 100%)}
+#mmtOrbitalSplash.mmt-operation{inset:auto 0 max(74px,calc(env(safe-area-inset-bottom,0px) + 62px));height:auto;width:100%;overflow:visible}
+#mmtOrbitalSplash::backdrop{background:transparent;pointer-events:none}
+#mmtOrbitalSplash .mmt-stage{position:relative;display:grid;place-items:center;isolation:isolate;aspect-ratio:1;width:min(80vw,76vh,470px);width:min(80vw,76dvh,470px);perspective:900px}
+#mmtOrbitalSplash .mmt-halo{position:absolute;inset:5%;border-radius:50%;background:radial-gradient(ellipse,#ffffffa6 0%,#f0feffb8 36%,#a7d9e44d 57%,#83c7d900 73%);box-shadow:0 20px 70px #317c9920;z-index:-1}
+#mmtOrbitalSplash .mmt-rings{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-12deg);transform-origin:center;animation:mmt-orbit 5.6s linear infinite;will-change:transform}
+#mmtOrbitalSplash .mmt-rings-secondary{inset:7%;width:86%;height:86%;animation:mmt-reverse 7.8s linear infinite;opacity:.85}
+#mmtOrbitalSplash .mmt-wave{position:absolute;inset:10%;border:1px solid #318ea248;border-radius:50%;transform:scale(.98);animation:mmt-wave 3.2s ease-in-out infinite;will-change:transform,opacity}
+#mmtOrbitalSplash .mmt-wave:nth-of-type(3){inset:4%;animation-delay:-1.6s;opacity:.35}
+#mmtOrbitalSplash .mmt-logo-motion{position:relative;width:43%;display:grid;place-items:center;transform-origin:center;animation:mmt-emerge .62s cubic-bezier(.2,.7,.2,1) both;will-change:transform,opacity}
+#mmtOrbitalSplash .mmt-logo{width:100%;height:auto;display:block;object-fit:contain;filter:drop-shadow(0 8px 12px #174b6230);animation:mmt-breathe 3.8s ease-in-out infinite;will-change:transform}
+#mmtOrbitalSplash .mmt-sparks{position:absolute;inset:3%;width:94%;height:94%;animation:mmt-reverse 9.4s linear infinite;opacity:.72;will-change:transform}
+#mmtOrbitalSplash .mmt-flow{position:absolute;inset:1%;width:98%;height:98%;overflow:visible;animation:mmt-flow 4.2s linear infinite;will-change:transform;opacity:.85;pointer-events:none}
+@keyframes mmt-flow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+#mmtOrbitalSplash:not(.mmt-visible) *{animation:none!important;will-change:auto!important}
+#mmtOrbitalSplash.mmt-operation .mmt-stage{width:clamp(116px,23vw,158px);background:radial-gradient(circle,#f6fffff5 20%,#e4f5faf0 58%,#d4eaf100 74%);border-radius:50%}
+#mmtOrbitalSplash.mmt-operation .mmt-logo{filter:drop-shadow(0 3px 5px #174b6230)}
+#mmtOrbitalSplash.mmt-operation .mmt-halo{box-shadow:none}
+@keyframes mmt-orbit{0%{transform:rotate(-12deg) scale(1,.95)}25%{transform:rotate(78deg) scale(.94,1.025)}50%{transform:rotate(168deg) scale(1.025,.95)}75%{transform:rotate(258deg) scale(.96,1.025)}100%{transform:rotate(348deg) scale(1,.95)}}
+@keyframes mmt-reverse{from{transform:rotate(25deg)}to{transform:rotate(-335deg)}}
+@keyframes mmt-wave{0%,100%{transform:scale(.89);opacity:.24}50%{transform:scale(1.12);opacity:.56}}
+@keyframes mmt-emerge{from{transform:translateZ(-75px) scale(.58);opacity:.22}to{transform:translateZ(0) scale(1);opacity:1}}
+@keyframes mmt-breathe{0%,100%{transform:scale(1)}50%{transform:translateY(-2%) scale(1.065)}}
+#mmtOrbitalSplash.mmt-still *,#mmtOrbitalSplash.mmt-still{animation:none!important;transition:none!important;will-change:auto!important}
+@media(prefers-reduced-motion:reduce){#mmtOrbitalSplash,#mmtOrbitalSplash *{animation:none!important;transition:none!important;will-change:auto!important}}
+@media(max-height:420px){#mmtOrbitalSplash.mmt-operation{bottom:8px}#mmtOrbitalSplash.mmt-operation .mmt-stage{width:96px}}
+@media(forced-colors:active){#mmtOrbitalSplash.mmt-boot{background:Canvas}#mmtOrbitalSplash .mmt-halo{background:Canvas}#mmtOrbitalSplash .mmt-rings,#mmtOrbitalSplash .mmt-wave,#mmtOrbitalSplash .mmt-sparks,#mmtOrbitalSplash .mmt-flow{display:none}}
+.mmt-splash-sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}

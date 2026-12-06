@@ -1,0 +1,45 @@
+/* R70.27 – shared local splash. All platforms: 3000 ms visual minimum; operations unchanged; reduced motion bypasses minimum. */
+(()=>{'use strict';
+ if(window.MMTSplash)return;
+ const script=document.currentScript, mode=script?.dataset.mode||'app';
+ const root=document.createElement('div');root.id='mmtOrbitalSplash';root.setAttribute('aria-hidden','true');
+ const logo='./logo-mimundo-r57.png';
+ root.innerHTML=`<div class="mmt-stage"><div class="mmt-halo"></div><div class="mmt-wave"></div><div class="mmt-wave"></div>
+ <svg class="mmt-rings" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="mmtWater" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9ffff" stop-opacity=".3"/><stop offset=".24" stop-color="#8dd5e5"/><stop offset=".55" stop-color="#25899f"/><stop offset=".8" stop-color="#91dfed"/><stop offset="1" stop-color="#e9ffff" stop-opacity=".3"/></linearGradient><linearGradient id="mmtLight" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#f7ffff"/><stop offset=".5" stop-color="#c2edf2"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>
+ <path d="M200 37 C287 29 350 99 357 181 C366 272 301 356 211 361 C120 365 43 307 40 215 C37 133 88 60 163 42 C181 36 193 35 200 37Z" fill="none" stroke="#468fa5" stroke-opacity=".15" stroke-width="16"/>
+ <path d="M200 37 C287 29 350 99 357 181 C366 272 301 356 211 361 C120 365 43 307 40 215 C37 133 88 60 163 42 C181 36 193 35 200 37Z" fill="none" stroke="url(#mmtWater)" stroke-width="8" stroke-linecap="round"/>
+ <path d="M70 104 C103 44 188 18 257 43 C326 67 367 132 358 204 M330 293 C290 352 218 375 149 353 C90 335 49 285 43 228" fill="none" stroke="url(#mmtLight)" stroke-width="2.6" stroke-linecap="round"/>
+ <path d="M57 151 Q26 197 53 251 M318 94 Q354 116 365 153 M286 344 Q321 337 344 310" fill="none" stroke="#359eb6" stroke-opacity=".38" stroke-width="2" stroke-linecap="round"/>
+ <circle cx="200" cy="200" r="183" fill="none" stroke="#78aeba" stroke-opacity=".32" stroke-width="1" stroke-dasharray="2 17"/></svg>
+ <svg class="mmt-rings mmt-rings-secondary" viewBox="0 0 400 400" aria-hidden="true"><ellipse cx="200" cy="200" rx="183" ry="149" transform="rotate(28 200 200)" fill="none" stroke="#6cb4c7" stroke-opacity=".44" stroke-width="1.5"/><ellipse cx="200" cy="200" rx="181" ry="144" transform="rotate(-38 200 200)" fill="none" stroke="#90cfd8" stroke-opacity=".55" stroke-width="2"/><path d="M42 198 C36 99 153 45 242 58 C291 66 343 104 360 153 M358 245 C340 319 249 353 169 340 C108 330 68 296 47 251" fill="none" stroke="#238ba4" stroke-width="2.4" stroke-opacity=".6" stroke-linecap="round"/></svg>
+ <svg class="mmt-flow" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="mmtFlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#43b6cb" stop-opacity="0"/><stop offset=".65" stop-color="#279bb6" stop-opacity=".9"/><stop offset="1" stop-color="#e8ffff"/></linearGradient></defs><path d="M34 186 Q29 101 106 47 Q141 24 175 23 M366 219 Q369 295 300 344 Q272 364 238 375" fill="none" stroke="url(#mmtFlow)" stroke-width="4.5" stroke-linecap="round"/><path d="M44 249 Q59 305 119 337 M357 153 Q340 100 286 67" fill="none" stroke="#3e9bb6" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/><circle cx="175" cy="23" r="3.5" fill="#56b6cb"/><circle cx="238" cy="375" r="3" fill="#56b6cb"/></svg>
+ <svg class="mmt-sparks" viewBox="0 0 400 400" fill="#218aa5" aria-hidden="true"><circle cx="72" cy="77" r="2.6"/><circle cx="314" cy="68" r="2"/><circle cx="365" cy="248" r="2.7"/><circle cx="113" cy="350" r="2"/><circle cx="39" cy="239" r="1.7"/><circle cx="260" cy="28" r="1.8"/><circle cx="297" cy="354" r="1.7"/></svg>
+ <div class="mmt-logo-motion"><img class="mmt-logo" src="${logo}" alt="" width="379" height="450" decoding="async"></div></div>`;
+ const status=document.createElement('span');status.className='mmt-splash-sr';status.setAttribute('role','status');status.setAttribute('aria-live','polite');document.body.append(root,status);
+ let boot=true,bootTimer=0,finishTimer=0,delay=0,visible=false,serial=0;const pending=new Set();
+ const bootStarted=performance.now(), minBoot=Math.max(0,Math.min(3000,Number(script?.dataset.minBoot ?? 3000)||0));
+ const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+ let bootReady=false;
+ const reduced=()=>!!motion?.matches||root.classList.contains('mmt-still');
+ const spanish=()=>!document.documentElement.lang.toLowerCase().startsWith('en');
+ function inTopLayer(){if(typeof root.showPopover==='function'){if(!root.hasAttribute('popover'))root.setAttribute('popover','manual');try{if(!root.matches(':popover-open'))root.showPopover();return;}catch(_){root.removeAttribute('popover');}}const dialogs=[...document.querySelectorAll('dialog[open]')];const parent=dialogs[dialogs.length-1]||document.body;if(root.parentNode!==parent)parent.append(root);}
+ function paint(){const active=boot||pending.size>0;clearTimeout(delay);delay=0;if(!active){visible=false;root.classList.remove('mmt-visible');status.textContent='';const epoch=++serial;setTimeout(()=>{if(epoch!==serial||visible)return;try{if(root.matches(':popover-open'))root.hidePopover();}catch(_){}if(root.parentNode!==document.body)document.body.append(root);},190);return;}
+  root.classList.toggle('mmt-boot',boot);root.classList.toggle('mmt-operation',!boot);
+  const show=()=>{if(!boot&&!pending.size)return;serial++;inTopLayer();visible=true;root.classList.add('mmt-visible');status.textContent=spanish()?'Procesando…':'Working…';};
+  if(boot||visible)show();else delay=setTimeout(show,180);
+ }
+ function begin(){const id=Symbol();pending.add(id);paint();let ended=false;return()=>{if(ended)return;ended=true;pending.delete(id);paint();};}
+ function track(p){const end=begin();return Promise.resolve(p).finally(end);}
+ function ready(){if(!boot)return;bootReady=true;clearTimeout(finishTimer);
+  const remaining=reduced()?0:Math.max(0,minBoot-(performance.now()-bootStarted));
+  if(remaining>0){finishTimer=setTimeout(ready,Math.ceil(remaining));return;}
+  boot=false;clearTimeout(bootTimer);paint();
+ }
+ const onMotion=()=>{if(boot&&bootReady&&reduced())ready();};
+ if(motion?.addEventListener)motion.addEventListener('change',onMotion);else motion?.addListener?.(onMotion);
+ window.MMTSplash=Object.freeze({begin,track,ready,setStill(value){root.classList.toggle('mmt-still',!!value);onMotion();}});
+ // A failed script must never leave a permanent splash over the interface.
+ bootTimer=setTimeout(ready,20000);paint();
+ if(mode!=='app')document.addEventListener('DOMContentLoaded',ready,{once:true});
+ window.addEventListener('pagehide',()=>{boot=false;clearTimeout(bootTimer);clearTimeout(finishTimer);pending.clear();paint();});
+})();

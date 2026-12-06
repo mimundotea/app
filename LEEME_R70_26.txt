@@ -1,0 +1,7 @@
+MI MUNDO TEA R70.26 — SPLASH ORBITAL
+Proyecto completo basado en R70.25 Acceso separado. Conserva el TS de perfiles R70.25.
+Web: publicar TODO el contenido de GITHUB_WEB en la raíz de publicación de GitHub Pages. Conservar .nojekyll y google-callback.html. Actualizar con Ctrl+F5.
+Android: ejecutar COMPILAR_ANDROID_ACTUALIZACION.bat con la firma anterior. Windows: COMPILAR_WINDOWS.bat. No se incluyen nuevos instaladores compilados.
+El splash se activa al arrancar y durante operaciones instrumentadas (sesión, carga del panel, Google y conexión inicial de llamadas). Sin duración mínima artificial. Indicador compacto durante operaciones, no intercepta pulsaciones. Respeta movimiento reducido del sistema y preferencias del perfil (por defecto activado en perfil infantil). Para ver movimiento, desactivar esa preferencia si es adecuado para el usuario.
+No requiere servicios externos para la animación. No necesita SQL, ni modificar Apps Script; si no se ha desplegado el TS de perfiles R70.25, usar el incluido en SUPABASE_R70.
+Pruebas Chromium locales en 390x844, 320x568 (movimiento reducido), 844x390 y 1280x800: inicio, operaciones concurrentes, finalización, rechazo de promesas, tamaño, logo y preferencias. No se midieron FPS ni se probó en dispositivos físicos.
