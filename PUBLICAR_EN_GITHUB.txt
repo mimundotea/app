@@ -1,3 +1,16 @@
+MI MUNDO TEA R70.24 — CORRECCIÓN RETORNO GOOGLE / GITHUB PAGES
+
+1. Abre https://github.com/mimundotea/app y revisa Settings > Pages: identifica la rama y carpeta de publicación (raíz o /docs, o el artefacto de Actions).
+2. Extrae el ZIP WEB CORREGIDA. Publica su CONTENIDO, no la carpeta contenedora ni el ZIP, en el directorio publicado. Si utilizas el proyecto completo, publica el contenido de GITHUB_WEB. No crees una subcarpeta app dentro del repositorio app. Conserva cualquier archivo propio de configuración/publicación de tu repositorio.
+3. En el directorio publicado deben quedar index.html, app.html, google-callback.html, google-callback.js, 404.html y .nojekyll, además de todos los recursos. Si se usa /docs, todos deben estar dentro de docs. Comprueba que el despliegue de Pages finalizó correctamente en Actions/Pages.
+4. Abre https://mimundotea.github.io/app/google-callback.html SIN parámetros. Debe mostrar “Solicitud inválida” y responder HTTP 200. Si todavía devuelve 404, corrige el directorio publicado; la página 404 de respaldo es solo una contingencia, no reemplaza la publicación correcta.
+5. Abre https://mimundotea.github.io/app/ y recarga con Ctrl+F5. Entra a la aplicación, pulsa Continuar con Google, selecciona tu cuenta y vuelve a la pestaña original cuando diga Google verificado. La primera vinculación solicita la contraseña actual; una cuenta nueva de cuidador solicita consentimiento y contraseña de respaldo.
+6. No cambies la URI OAuth autorizada: https://mimundotea.github.io/app/google-callback.html. No cambies los Secrets de Supabase ni Apps Script ni SQL por este 404. Si ya desplegaste el TS R70.24, no lo vuelvas a desplegar. Se recomienda renovar el secreto OAuth previamente compartido antes de producción.
+7. El retorno corregido no necesita recompilar Android ni Windows si ya tienen R70.24. El proyecto completo contiene fuentes y compiladores, no nuevos instaladores.
+
+Cambios: página de retorno autocontenida con CSP hash, sin dependencia de un JS externo; respaldo 404 limitado exactamente a la ruta OAuth; renovación del caché web. No se cambian las operaciones de Supabase ni se incluyen nuevas credenciales. Prueba real pendiente tras publicar.
+
+--- Instrucciones anteriores ---
 MI MUNDO TEA R70.17 — ARCHIVOS PLANOS PARA GITHUB PAGES
 
 Sube el contenido de esta carpeta a la raíz que utiliza GitHub Pages en
