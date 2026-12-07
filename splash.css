@@ -29,3 +29,9 @@
 @media(max-height:420px){#mmtOrbitalSplash.mmt-operation{bottom:8px}#mmtOrbitalSplash.mmt-operation .mmt-stage{width:96px}}
 @media(forced-colors:active){#mmtOrbitalSplash.mmt-boot{background:Canvas}#mmtOrbitalSplash .mmt-halo{background:Canvas}#mmtOrbitalSplash .mmt-rings,#mmtOrbitalSplash .mmt-wave,#mmtOrbitalSplash .mmt-sparks,#mmtOrbitalSplash .mmt-flow{display:none}}
 .mmt-splash-sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+
+/* Mobile compositor: HTML layers instead of SVG element transforms. */
+#mmtOrbitalSplash .mmt-rings>svg,#mmtOrbitalSplash .mmt-flow>svg,#mmtOrbitalSplash .mmt-sparks>svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+@keyframes mmt-mobile-emerge{from{transform:translate3d(0,12px,0) scale(.58);opacity:.22}to{transform:translate3d(0,0,0) scale(1);opacity:1}}
+@keyframes mmt-mobile-breathe{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-5px,0) scale(1.075)}}
+@media (max-width:768px),(pointer:coarse){#mmtOrbitalSplash .mmt-stage{perspective:none;min-height:1px}#mmtOrbitalSplash .mmt-logo-motion{animation-name:mmt-mobile-emerge;backface-visibility:hidden}#mmtOrbitalSplash .mmt-logo{animation-name:mmt-mobile-breathe;animation-duration:2.6s;backface-visibility:hidden;filter:none}#mmtOrbitalSplash .mmt-rings,#mmtOrbitalSplash .mmt-flow,#mmtOrbitalSplash .mmt-sparks{backface-visibility:hidden}}
