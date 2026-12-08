@@ -1,0 +1,9 @@
+MI MUNDO TEA R70.35 — PORTADA GOOGLE Y CARRUSEL
+
+Publicación: extrae el ZIP y sube los archivos a la raíz del repositorio GitHub Pages (la carpeta que contiene index.html). Conserva los archivos existentes. Si utilizas la web completa, contiene todos los archivos de R70.34 y las mejoras.
+
+El botón Continuar con Google inicia el flujo existente en app.html en el dominio oficial https://mimundotea.github.io/app/; no modifica Supabase ni las credenciales. Conserva la Edge Function que ya funciona. No recompiles Android ni Windows por esta actualización web.
+
+Carrusel con tres paneles, flechas, indicadores, pausa, reproducción automática y gestos táctiles. Las imágenes son ilustraciones de la propuesta aprobada y vistas existentes de la app.
+
+Validación: sintaxis JS, comprobaciones de recursos y simulaciones de navegación y acceso Google. Las pruebas de navegador real quedaron bloqueadas por la política del entorno; falta comprobar el resultado publicado y el acceso con una cuenta real.
