@@ -50,3 +50,17 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .r703-password button.r703-eye:focus-visible{outline:2px solid currentColor;outline-offset:1px;}
 .r703-eye .r703-eye-slash{display:none;}.r703-eye[aria-pressed=true] .r703-eye-slash{display:block;}
 .r703-password input::-ms-reveal,.r703-password input::-ms-clear{display:none;}
+
+/* R70.34 — acceso visible desde la portada; no modifica autenticación. */
+.welcome-access{padding:clamp(16px,2.2vw,24px);margin:0 0 16px;border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:0 10px 28px #173d4b0c;min-width:0;max-width:570px}
+.welcome-access-kicker{display:block;color:var(--deep);font-size:.72rem;font-weight:800;letter-spacing:.09em;margin-bottom:5px}
+.welcome-access h2{font-size:clamp(1.25rem,2.3vw,1.65rem);line-height:1.2;letter-spacing:-.025em}
+.hero .welcome-access p{font-size:.93rem;line-height:1.48;margin:8px 0 12px;max-width:none}
+.welcome-access-btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:11px 15px;border:1px solid #9bbfc2;border-radius:12px;background:var(--white);color:var(--ink);font-weight:750;line-height:1.3;font-size:.97rem;max-width:100%;transition:background .15s,border-color .15s}
+.welcome-access-btn svg{flex:0 0 24px;width:24px;height:24px}.welcome-access-btn span:not(.welcome-arrow){min-width:0;overflow-wrap:anywhere}.welcome-arrow{margin-left:auto;color:var(--deep);font-size:1.2rem;flex:none}
+.welcome-access-btn:hover{background:var(--soft);border-color:var(--deep);text-decoration:none}.welcome-access-help{display:block;font-size:.75rem;line-height:1.45;margin-top:10px;color:var(--muted)}
+.account-google-entry{width:min(100%,400px)}.welcome-actions .btn{padding:10px 15px}.hero .hero-note{margin-top:16px}
+.high-contrast .welcome-access-btn{border-color:var(--line);color:var(--ink);background:var(--white)}.high-contrast .welcome-access-btn:hover{background:var(--soft)}
+@media(max-width:1100px) and (min-width:761px){.nav{gap:12px}.navcta{padding:9px 10px}.nav nav{gap:12px}}
+@media(max-width:760px){.hero{padding:24px 0 34px}.hero h1{font-size:clamp(2.55rem,9.5vw,3.7rem)}.hero>.wrap>div:first-child>p{font-size:1rem;margin:13px 0 16px}.hero .eyebrow{margin-bottom:10px}.welcome-access{padding:15px;margin-bottom:12px}.welcome-access-btn{font-size:.9rem;padding:10px 12px;gap:9px}.welcome-access-help{font-size:.75rem}.welcome-actions{gap:8px}.welcome-actions .btn{font-size:.85rem;gap:6px}.hero-note{margin-top:14px}}
+@media(max-width:360px){.welcome-access-btn{font-size:.84rem}.welcome-access-btn svg{width:22px;height:22px;flex-basis:22px}.welcome-actions .btn{flex-basis:100%}}
