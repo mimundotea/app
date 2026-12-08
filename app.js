@@ -1808,12 +1808,12 @@ function r724Markup(){const t=r42T;return `<div class="r724-google" data-r30-pre
 function r724Status(msg){const e=document.getElementById('r724GoogleStatus');if(e)e.textContent=msg;}
 function r724Err(code){const t=r42T;return ({GOOGLE_SETUP:t('El acceso con Google aún no está configurado. Puedes entrar con tu contraseña.','Google sign-in is not configured yet. You can sign in with your password.'),GOOGLE_ROLE:t('Esta cuenta no está activa o requiere acceso tradicional por seguridad.','This account is inactive or requires traditional sign-in for security.'),GOOGLE_ACCOUNT:t('La cuenta Google no coincide con la vinculación existente.','The Google account does not match the existing link.'),GOOGLE_EMAIL:t('Para este correo, crea y activa una cuenta tradicional primero.','For this email, create and activate a traditional account first.'),GOOGLE_EXPIRED:t('La solicitud venció. Inicia nuevamente.','Request expired. Start again.'),GOOGLE_VERIFY:t('No se pudo verificar Google. Intenta nuevamente.','Could not verify Google. Try again.'),GOOGLE_BROWSER:t('No se pudo abrir el navegador. Habilita ventanas emergentes o instala un navegador compatible.','Could not open the browser. Allow pop-ups or install a supported browser.'),GOOGLE_MISMATCH:t('Las contraseñas no coinciden.','Passwords do not match.')})[code]||r42Error(code);}
 function r724Cancel(remote=true){const old=r724Flow;r724Flow=null;r724Sequence++;if(old?.popup&&!old.popup.closed)try{old.popup.close();}catch(_){}if(remote&&old?.state)r42Api('googleCancel',{state:old.state,secret:old.secret}).catch(()=>{});}
-function r724Accept(d,flow){if(r724Flow!==flow||r42Session||!r51ValidUser(d.user)||!(/^[a-f0-9]{64}$/).test(d.token||''))throw Error('LOGIN');mmt28RememberGoogleId(flow.publicClientId);r724Cancel(false);r42Session={token:d.token,user:d.user,localUntil:d.user.role==='caregiver'?Date.now()+R59_MAX_LEASE:undefined,legacy:false};r59RememberDevice=flow.remember;r59LastCheck=Date.now();r42Epoch++;r51Remember();r42Load(d.user);r42Email='';r51Landing(true);r42Status='';if($('#r36WelcomeDialog')?.open)$('#r36WelcomeDialog').close();render();}
+function r724Accept(d,flow){if(r724Flow!==flow||r42Session||!r51ValidUser(d.user)||!(/^[a-f0-9]{64}$/).test(d.token||''))throw Error('LOGIN');const endLogin=window.MMTSplash?.beginLogin?.();try{mmt28RememberGoogleId(flow.publicClientId);r724Cancel(false);r42Session={token:d.token,user:d.user,localUntil:d.user.role==='caregiver'?Date.now()+R59_MAX_LEASE:undefined,legacy:false};r59RememberDevice=flow.remember;r59LastCheck=Date.now();r42Epoch++;r51Remember();r42Load(d.user);r42Email='';r51Landing(true);r42Status='';if($('#r36WelcomeDialog')?.open)$('#r36WelcomeDialog').close();render();}finally{endLogin?.();}}
 async function r724Start(){if(r42Busy||r42Session||r724Flow)return;const native=typeof window.AndroidVoice?.openGoogleAuth==='function',remember=!!document.querySelector('.r42-form input[name="remember"]')?.checked;let popup=null;if(!native){popup=window.open('about:blank','_blank');if(!popup){r724Status(r724Err('GOOGLE_BROWSER'));return;}try{popup.opener=null;popup.document.title='Mi Mundo TEA · Google';popup.document.body.textContent='Mi Mundo TEA · Google';}catch(_){}}
  const flow={seq:++r724Sequence,remember,popup,until:Date.now()+600000};r724Flow=flow;render();r724Status(r42T('Abriendo Google…','Opening Google…'));
  try{const request=r42Api('googleStart');const d=await (window.MMTSplash?window.MMTSplash.track(request):request);if(r724Flow!==flow){if(d.state&&d.secret)r42Api('googleCancel',{state:d.state,secret:d.secret}).catch(()=>{});return;}if(!/^[a-f0-9]{64}$/.test(d.state)||!(/^[a-f0-9]{64}$/).test(d.secret))throw Error('GOOGLE_VERIFY');const url=new URL(d.url);if(url.origin!=='https://accounts.google.com'||url.pathname!=='/o/oauth2/v2/auth')throw Error('GOOGLE_VERIFY');flow.state=d.state;flow.secret=d.secret;flow.publicClientId=url.searchParams.get('client_id')||'';if(native){const opened=await window.AndroidVoice.openGoogleAuth(url.href);if(opened===false)throw Error('GOOGLE_BROWSER');}else popup.location.replace(url.href);r724Status(r42T('Completa el acceso en el navegador y vuelve aquí.','Complete sign-in in the browser and return here.'));await r724Poll(flow);}catch(e){if(r724Flow===flow){r724Cancel();render();r724Status(r724Err(e.message));}}}
 async function r724Poll(flow){while(r724Flow===flow&&!r42Session&&Date.now()<flow.until){await new Promise(r=>setTimeout(r,3500));if(r724Flow!==flow)return;let d;try{d=await r42Api('googlePoll',{state:flow.state,secret:flow.secret});}catch(e){if(['NETWORK','TIMEOUT','UPSTREAM','BUSY'].includes(e.message))continue;throw e;}if(r724Flow!==flow)return;if(d.status==='signed'){r724Accept(d,flow);return;}if(d.status==='failed')throw Error('GOOGLE_VERIFY');if(['link','register'].includes(d.status)){flow.stage=d.status;flow.email=d.email;flow.name=d.name;flow.role=d.role;if(flow.popup&&!flow.popup.closed)try{flow.popup.close();}catch(_){}render();return;}}if(r724Flow===flow)throw Error('GOOGLE_EXPIRED');}
-async function r724Finish(form){const flow=r724Flow;if(!flow?.stage||flow.finishing||r42Session||!form.reportValidity())return;const p=Object.fromEntries(new FormData(form));flow.finishing=true;const endSplash=window.MMTSplash?.begin();const btn=form.querySelector('button[type=submit]');if(btn)btn.disabled=true;r724Status(r42T('Verificando…','Verifying…'));try{const fields=flow.stage==='link'?{proof:await r42Proof(flow.email,p.password)}:{role:p.role};const d=await r42Api('googleFinish',{state:flow.state,secret:flow.secret,...fields,consent:p.consent==='on'});r724Accept(d,flow);}catch(e){if(r724Flow===flow){r724Status(r724Err(e.message));if(e.message==='GOOGLE_EXPIRED'){r724Cancel();render();r724Status(r724Err(e.message));}}}finally{endSplash?.();flow.finishing=false;if(btn)btn.disabled=false;}}
+async function r724Finish(form){const flow=r724Flow;if(!flow?.stage||flow.finishing||r42Session||!form.reportValidity())return;const p=Object.fromEntries(new FormData(form));flow.finishing=true;const endSplash=window.MMTSplash?.beginLogin?.();const btn=form.querySelector('button[type=submit]');if(btn)btn.disabled=true;r724Status(r42T('Verificando…','Verifying…'));try{const fields=flow.stage==='link'?{proof:await r42Proof(flow.email,p.password)}:{role:p.role};const d=await r42Api('googleFinish',{state:flow.state,secret:flow.secret,...fields,consent:p.consent==='on'});r724Accept(d,flow);}catch(e){if(r724Flow===flow){r724Status(r724Err(e.message));if(e.message==='GOOGLE_EXPIRED'){r724Cancel();render();r724Status(r724Err(e.message));}}}finally{endSplash?.();flow.finishing=false;if(btn)btn.disabled=false;}}
 document.addEventListener('click',e=>{const b=e.target.closest('#r724Google,#r724Cancel');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.id==='r724Cancel'){r724Cancel();render();}else r724Start();},true);
 document.addEventListener('submit',e=>{if(e.target.id!=='r724GoogleForm')return;e.preventDefault();e.stopImmediatePropagation();r724Finish(e.target);},true);
 
@@ -1966,7 +1966,9 @@ function r42Install() {
         if(a==='adminEdit')r715EditId=p.id;
         const rememberDevice = p.remember === 'on';
         delete p.remember;
-        r42Run(() => __awaiter(this, void 0, void 0, function* () {
+        if(r42Busy)return;
+        const endLoginSplash=a==='login'?window.MMTSplash?.beginLogin?.():null;
+        const loginOperation=r42Run(() => __awaiter(this, void 0, void 0, function* () {
             if (a === 'migrate') {
                 yield r42Api('me');
                 r42Migrate(p.oldpin);
@@ -2035,6 +2037,7 @@ function r42Install() {
             else if (r42Session)
                 yield r42Refresh();
         }));
+        if(endLoginSplash)Promise.resolve(loginOperation).finally(endLoginSplash);
     }, true);
     document.addEventListener('click', e => {
         var _a, _b;
@@ -4187,7 +4190,9 @@ function r18Extract(value) {
 }
 function r18List() { return Array.isArray(P().calmVideos) ? P().calmVideos.filter(v => v && r18Id.test(v.id) && typeof v.label === 'string').slice(0, 150) : []; }
 function r18Adult() { return role === 'parent' && adult && screen === 'adult'; }
+let mmt729Interrupted=null;
 function r18Stop() {
+    mmt729Interrupted=null;
     var _a, _b;
     r25Active = null;
     const local = $('#r19LocalAudio');
@@ -4231,7 +4236,7 @@ async function mmt28Playlists(){const out=document.querySelector('#mmt28GoogleSt
 function mmt28AdultGoogle(){return '<div class="mmt28-google"><h3>YouTube · Mi cuenta de Google</h3><p>Usa la sesión de Google del navegador. No es necesario volver a iniciar sesión en Mi Mundo TEA.</p><button type="button" class="outline" data-mmt28="official">Abrir mis listas en YouTube</button> '+(mmt28GoogleConfigured()?'<button type="button" class="outline" data-mmt28="google">Consultar mis listas</button>':'')+'<p id="mmt28GoogleStatus" role="status">'+(!mmt28GoogleConfigured()&&!window.AndroidVoice&&location.protocol==='https:'?'Para vincular listas aquí, inicia sesión con Google una vez en esta versión.':'')+'</p></div>';}
 function mmt28Favorites(){try{const list=JSON.parse(localStorage.getItem('mmt28-fav:'+mmt28Owner())||'[]');return Array.isArray(list)?list.filter(v=>r18Id.test(v.id)&&typeof v.title==='string').slice(0,100):[];}catch(_){return [];}}
 function mmt28FavDraw(){const h=document.querySelector('#mmt28Favorites');if(!h)return;h.innerHTML=mmt28Favorites().map(v=>'<div class="r18-result"><div><strong>'+esc(v.title)+'</strong></div><button type="button" data-mmt28="favplay" data-id="'+v.id+'" class="outline">▶</button><button type="button" data-mmt28="favremove" data-id="'+v.id+'" class="outline" aria-label="Quitar favorito">✕</button></div>').join('')||'<p class="muted">Aún no tienes favoritos.</p>';}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mmt28],[data-mmt-local]');if(!b)return;const a=b.dataset.mmt28,k=b.dataset.mmtLocal,m=mmt28Local;if(k){if(k==='close')mmt28Clear();if(k==='prev')mmt28Load(m.index-1);if(k==='next')mmt28Load(m.index+1);if(k==='repeat'&&m.audio){m.repeat=!m.repeat;m.audio.loop=m.repeat;b.setAttribute('aria-pressed',String(m.repeat));}return;}if(a==='official'&&r18Adult())mmt28Official();if(a==='official-video'&&r18Adult())mmt28Official(b.dataset.id);if(a==='google')mmt28Playlists();if(a==='melody'&&r19Child())mmt28Start([]);if(a==='mini'){const wrap=b.closest('.r18-player');if(wrap){const on=wrap.classList.toggle('mmt28-mini');b.textContent=on?'Restaurar':'Minirreproductor';b.setAttribute('aria-pressed',String(on));}}if(['fav','favremove','favplay'].includes(a)&&r19Child()&&mmt28Owner()){const id=b.dataset.id;if(!r18Id.test(id))return;let list=mmt28Favorites();if(a==='favplay'){const v=list.find(x=>x.id===id);if(v){r19Profile=P().id;r19Remote=[v,...r19Remote.filter(x=>x.id!==id)];r18Play(id);}return;}if(a==='fav'){const v=r19Remote.find(x=>x.id===id);if(!v)return;list=[{id,title:v.title},...list.filter(x=>x.id!==id)].slice(0,100);}else list=list.filter(x=>x.id!==id);try{localStorage.setItem('mmt28-fav:'+mmt28Owner(),JSON.stringify(list));}catch(_){}mmt28FavDraw();}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mmt28],[data-mmt-local]');if(!b)return;const a=b.dataset.mmt28,k=b.dataset.mmtLocal,m=mmt28Local;if(k){if(k==='close')mmt28Clear();if(k==='prev')mmt28Load(m.index-1);if(k==='next')mmt28Load(m.index+1);if(k==='repeat'&&m.audio){m.repeat=!m.repeat;m.audio.loop=m.repeat;b.setAttribute('aria-pressed',String(m.repeat));}return;}if(a==='official'&&r18Adult())mmt28Official();if(a==='official-video'&&r18Adult()){r18Stop();mmt28Official(b.dataset.id);}if(a==='google')mmt28Playlists();if(a==='melody'&&r19Child())mmt28Start([]);if(a==='mini'){const wrap=b.closest('.r18-player');if(wrap){const on=wrap.classList.toggle('mmt28-mini');b.textContent=on?'Restaurar':'Minirreproductor';b.setAttribute('aria-pressed',String(on));}}if(['fav','favremove','favplay'].includes(a)&&r19Child()&&mmt28Owner()){const id=b.dataset.id;if(!r18Id.test(id))return;let list=mmt28Favorites();if(a==='favplay'){const v=list.find(x=>x.id===id);if(v){r19Profile=P().id;r19Remote=[v,...r19Remote.filter(x=>x.id!==id)];r18Play(id);}return;}if(a==='fav'){const v=r19Remote.find(x=>x.id===id);if(!v)return;list=[{id,title:v.title},...list.filter(x=>x.id!==id)].slice(0,100);}else list=list.filter(x=>x.id!==id);try{localStorage.setItem('mmt28-fav:'+mmt28Owner(),JSON.stringify(list));}catch(_){}mmt28FavDraw();}});
 document.addEventListener('change',e=>{if(e.target.id==='mmt28LocalFiles'&&r19Child()){const files=Array.from(e.target.files||[]).filter(f=>/^audio\//.test(f.type)||/\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(f.name));if(files.length)mmt28Start(files);e.target.value='';}});
 
 function r18Media() { return `<section class="panel r18-media r19-music"><div class="r18-media-heading"><span class="r18-media-mark" aria-hidden="true">♫</span><div><h2>Mi música</h2><p>Escucha lo que te gusta, a tu ritmo.</p></div></div>${r18Allowed() ? `<form id="r19ChildSearch" class="r19-search"><label for="r19Q">Busca una canción o música</label><div class="r19-search-row"><input id="r19Q" name="q" type="search" maxlength="300" placeholder="Canción, artista o enlace de YouTube" autocomplete="off"><button type="submit" class="primary">Buscar</button></div></form><div class="r19-presets" aria-label="Búsquedas rápidas">${['Piano', 'Música suave', 'Naturaleza', 'Canciones infantiles'].map(q => `<button type="button" class="outline" data-r18="preset" data-query="${q}">${q}</button>`).join('')}</div><div id="r18Player" aria-live="polite"></div><div class="r19-offline"><strong>Melodía suave · sin internet</strong><button type="button" class="primary" data-mmt28="melody">▶ Escuchar melodía</button><label>Mis archivos de audio (locales)<input id="mmt28LocalFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple></label><small>Puedes escucharla o detenerla cuando quieras.</small></div><div id="r18Status" role="status">Busca música en YouTube o pega un enlace de video.</div><div id="r18Results"></div><h3>Mis favoritos</h3><div id="mmt28Favorites"></div><h3>Mi selección</h3><div id="r19Saved">${r18Cards(r18List())}</div>` : ''}<small>Contenido de YouTube · necesita internet. Puede mostrar publicidad y recomendaciones. La música no se inicia sola.</small></section>`; }
@@ -4272,7 +4277,7 @@ function r18Play(id) {
     r25Active = { id, profile: P().id };
     if (typeof ((_a = window.AndroidVoice) === null || _a === void 0 ? void 0 : _a.openVideo) === 'function') {
         try {
-            window.AndroidVoice.openVideo(id);
+            if(r18Adult()&&typeof window.AndroidVoice.openVideoAdult==='function')window.AndroidVoice.openVideoAdult(id);else window.AndroidVoice.openVideo(id);
         }
         catch (e) {
             toast("No se pudo abrir el reproductor. Vuelve a intentar.");
@@ -4306,7 +4311,9 @@ function r18Play(id) {
     skip.textContent = "No se reproduce · elegir otro";
     skip.addEventListener("click", () => r25Unavailable(id, 0));
     const mini = document.createElement("button"); mini.type="button"; mini.className="outline"; mini.dataset.mmt28="mini"; mini.textContent="Minirreproductor"; mini.setAttribute("aria-pressed","false");
-    wrap.append(close, skip, mini, frame);
+    wrap.append(close, skip, mini);
+    if(r18Adult()){const official=document.createElement("button");official.type="button";official.className="outline";official.dataset.mmt28="official-video";official.dataset.id=id;official.textContent=r42T("Continuar en YouTube oficial","Continue in official YouTube");wrap.append(official);}
+    wrap.append(frame);
     host.append(wrap);
     wrap.scrollIntoView({ block: 'nearest' });
 }
@@ -4511,12 +4518,11 @@ document.addEventListener('submit', e => {
         r25MusicAction(e.submitter || f.querySelector('button[type=submit]'), () => r18SearchVideos(r18Query));
     }
 });
-document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-        r18Stop();
-        r18Req === null || r18Req === void 0 ? void 0 : r18Req.abort();
-    }
-});
+// YouTube must not play while its player is hidden. Keep only the in-memory selection.
+window.mmt729ForgetVideo=()=>{mmt729Interrupted=null;r25Active=null;};
+window.mmt729SuspendVideo=()=>{if(r25Active){const last=r25Active;const owner=mmt28Owner();r18Stop();if(owner)mmt729Interrupted={...last,owner};}if(r18Req)r18Req.abort();};
+window.mmt729RestoreVideo=()=>{const last=mmt729Interrupted,host=$('#r18Player');if(!last||!host||last.owner!==mmt28Owner()||last.profile!==P().id||!(r19Child()||r18Adult())||host.querySelector('[data-mmt729-resume]'))return;const b=document.createElement('button');b.type='button';b.className='outline';b.dataset.mmt729Resume='1';b.textContent=r42T('Volver al video seleccionado','Return to selected video');b.onclick=()=>{if(mmt729Interrupted!==last||last.owner!==mmt28Owner())return;r18Play(last.id);};host.append(b);};
+document.addEventListener('visibilitychange', () => {if(document.hidden)window.mmt729SuspendVideo();else window.mmt729RestoreVideo();});
 window.addEventListener('pagehide', r18Stop);
 function calm() { const base = calmBase(), at = base.indexOf('<div class="split">'); return at < 0 ? base + r18Media() : base.slice(0, at) + r18Media() + base.slice(at); }
 function r719Pictograms(){

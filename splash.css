@@ -35,3 +35,6 @@
 @keyframes mmt-mobile-emerge{from{transform:translate3d(0,12px,0) scale(.58);opacity:.22}to{transform:translate3d(0,0,0) scale(1);opacity:1}}
 @keyframes mmt-mobile-breathe{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-5px,0) scale(1.075)}}
 @media (max-width:768px),(pointer:coarse){#mmtOrbitalSplash .mmt-stage{perspective:none;min-height:1px}#mmtOrbitalSplash .mmt-logo-motion{animation-name:mmt-mobile-emerge;backface-visibility:hidden}#mmtOrbitalSplash .mmt-logo{animation-name:mmt-mobile-breathe;animation-duration:2.6s;backface-visibility:hidden;filter:none}#mmtOrbitalSplash .mmt-rings,#mmtOrbitalSplash .mmt-flow,#mmtOrbitalSplash .mmt-sparks{backface-visibility:hidden}}
+
+/* R70.30: sign-in transition uses the full size splash rather than a tiny status icon. */
+#mmtOrbitalSplash.mmt-login{inset:0;height:100%;width:100%;background:radial-gradient(ellipse at 50% 45%,#f4ffff 0%,#e7f5fa 39%,#c5e0ea 100%);pointer-events:auto}

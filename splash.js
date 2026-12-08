@@ -16,7 +16,10 @@
  <div class="mmt-sparks"><svg viewBox="0 0 400 400" fill="#218aa5" aria-hidden="true"><circle cx="72" cy="77" r="2.6"/><circle cx="314" cy="68" r="2"/><circle cx="365" cy="248" r="2.7"/><circle cx="113" cy="350" r="2"/><circle cx="39" cy="239" r="1.7"/><circle cx="260" cy="28" r="1.8"/><circle cx="297" cy="354" r="1.7"/></svg></div>
  <div class="mmt-logo-motion"><img class="mmt-logo" src="${logo}" alt="" width="379" height="450" decoding="async"></div></div>`;
  const status=document.createElement('span');status.className='mmt-splash-sr';status.setAttribute('role','status');status.setAttribute('aria-live','polite');document.body.append(root,status);
- let boot=true,bootTimer=0,finishTimer=0,delay=0,visible=false,serial=0;const pending=new Set();
+ const nativeBoot=mode==='app'&&window.AndroidVoice?.nativeOrbitalSplash?.()===true;
+ const nativeLogin=nativeBoot&&typeof window.AndroidVoice?.loginSplashBegin==='function'&&typeof window.AndroidVoice?.loginSplashEnd==='function';
+ let loginCount=0,loginActive=false,loginId=0,loginStarted=0,loginTimer=0;
+ let boot=!nativeBoot,bootTimer=0,finishTimer=0,delay=0,visible=false,serial=0;const pending=new Set();
  let bootStarted=null, profileStill=false; const minBoot=Math.max(0,Math.min(3000,Number(script?.dataset.minBoot ?? 3000)||0));
  const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
  let bootReady=false;
@@ -24,12 +27,21 @@
  const applyStill=()=>root.classList.toggle('mmt-still',reduced());
  const spanish=()=>!document.documentElement.lang.toLowerCase().startsWith('en');
  function inTopLayer(){if(typeof root.showPopover==='function'){if(!root.hasAttribute('popover'))root.setAttribute('popover','manual');try{if(!root.matches(':popover-open'))root.showPopover();return;}catch(_){root.removeAttribute('popover');}}const dialogs=[...document.querySelectorAll('dialog[open]')];const parent=dialogs[dialogs.length-1]||document.body;if(root.parentNode!==parent)parent.append(root);}
- function paint(){const active=boot||pending.size>0;clearTimeout(delay);delay=0;if(!active){visible=false;root.classList.remove('mmt-visible');status.textContent='';const epoch=++serial;setTimeout(()=>{if(epoch!==serial||visible)return;try{if(root.matches(':popover-open'))root.hidePopover();}catch(_){}if(root.parentNode!==document.body)document.body.append(root);},190);return;}
-  root.classList.toggle('mmt-boot',boot);root.classList.toggle('mmt-operation',!boot);applyStill();
-  const show=()=>{if(!boot&&!pending.size)return;serial++;inTopLayer();visible=true;root.classList.add('mmt-visible');status.textContent=spanish()?'Procesando…':'Working…';};
-  if(boot||visible)show();else delay=setTimeout(show,180);
+ function paint(){const active=boot||(!nativeLogin&&loginActive)||(!loginActive&&pending.size>0);clearTimeout(delay);delay=0;if(!active){visible=false;root.classList.remove('mmt-visible');status.textContent='';const epoch=++serial;setTimeout(()=>{if(epoch!==serial||visible)return;try{if(root.matches(':popover-open'))root.hidePopover();}catch(_){}if(root.parentNode!==document.body)document.body.append(root);},190);return;}
+  root.classList.toggle('mmt-boot',boot);root.classList.toggle('mmt-login',loginActive&&!nativeLogin);root.classList.toggle('mmt-operation',!boot&&!loginActive);applyStill();
+  const show=()=>{if(!boot&&!pending.size&&!loginActive)return;serial++;inTopLayer();visible=true;root.classList.add('mmt-visible');status.textContent=spanish()?'Procesando…':'Working…';};
+  if(boot||visible||loginActive)show();else delay=setTimeout(show,180);
  }
  function begin(){const id=Symbol();pending.add(id);paint();let ended=false;return()=>{if(ended)return;ended=true;pending.delete(id);paint();};}
+ function beginLogin(){
+  clearTimeout(loginTimer);loginCount++;
+  if(!loginActive){loginActive=true;loginStarted=performance.now();loginId++;if(nativeLogin)window.AndroidVoice.loginSplashBegin(loginId);}
+  paint();let ended=false;
+  return()=>{if(ended)return;ended=true;if(loginCount===0)return;loginCount--;if(loginCount)return;
+   const finish=()=>{if(loginCount||!loginActive)return;if(nativeLogin)window.AndroidVoice.loginSplashEnd(loginId);loginActive=false;paint();};
+   if(nativeLogin||reduced())finish();else loginTimer=setTimeout(finish,Math.max(0,3000-(performance.now()-loginStarted)));
+  };
+ }
  function track(p){const end=begin();return Promise.resolve(p).finally(end);}
  function ready(){if(!boot)return;bootReady=true;clearTimeout(finishTimer);
   if(!reduced()&&bootStarted===null)return;
@@ -39,13 +51,13 @@
  }
  const onMotion=()=>{applyStill();if(boot&&bootReady&&reduced())ready();};
  if(motion?.addEventListener)motion.addEventListener('change',onMotion);else motion?.addListener?.(onMotion);
- window.MMTSplash=Object.freeze({begin,track,ready,setStill(value){profileStill=!!value;onMotion();}});
+ window.MMTSplash=Object.freeze({begin,beginLogin,track,ready,setStill(value){profileStill=!!value;onMotion();}});
  // A failed script must never leave a permanent splash over the interface.
- bootTimer=setTimeout(()=>{if(bootStarted===null)bootStarted=performance.now()-minBoot;ready();},20000);paint();
+ if(boot)bootTimer=setTimeout(()=>{if(bootStarted===null)bootStarted=performance.now()-minBoot;ready();},20000);paint();
  // Give the mobile compositor a real visible frame before timing the intro.
  const startClock=()=>{if(bootStarted!==null||!boot)return;bootStarted=performance.now();if(bootReady)ready();};
  requestAnimationFrame(()=>requestAnimationFrame(startClock));
  setTimeout(startClock,1200);
  if(mode!=='app')document.addEventListener('DOMContentLoaded',ready,{once:true});
- window.addEventListener('pagehide',()=>{boot=false;clearTimeout(bootTimer);clearTimeout(finishTimer);pending.clear();paint();});
+ window.addEventListener('pagehide',()=>{boot=false;clearTimeout(bootTimer);clearTimeout(finishTimer);pending.clear();clearTimeout(loginTimer);if(nativeLogin&&loginActive)window.AndroidVoice.loginSplashEnd(loginId);loginActive=false;loginCount=0;paint();});
 })();
