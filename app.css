@@ -331,7 +331,6 @@ html:lang(en) .r33-access-brand .r33-brand-en{display:inline}
 .r18-guide .r33-avatar-box{width:70px;height:70px;border-radius:50%}
 @media(max-width:700px){.r18-guide .r33-avatar-box{width:46px;height:46px}}
 @media(prefers-reduced-motion:reduce){.r33-mouth-layer{opacity:0!important}}
-body.reduce button.r24-feedback::after{animation:none!important;border:2px solid #126c77}
 body.reduce button.r24-pressed,body.reduce button:not(:disabled):active{filter:none}
 @media(prefers-reduced-motion:reduce){button.r24-feedback::after{animation:none!important;border:2px solid #126c77}button.r24-pressed,button:not(:disabled):active{filter:none}}
 
@@ -757,7 +756,9 @@ body.r44-locked #r27Contact:not([hidden]),body.r51-account-mode #r27Contact:not(
 button.r24-feedback::after{width:16px!important;height:16px!important;top:3px;right:3px;box-sizing:border-box;border-radius:50%;border:2px solid #c7e6e2;border-top-color:#087f8c;background:#fff;box-shadow:0 0 0 1px #fff;pointer-events:none!important;animation:r681-circle .72s linear infinite}
 button.r24-loading{cursor:progress!important}button.r24-loading::after{border-right-color:#087f8c}
 @keyframes r681-circle{to{transform:rotate(360deg)}}
-body.reduce button.r24-feedback::after{animation:none!important;border-top-color:#087f8c}
+body.reduce button.r24-feedback::after{animation:none;border-top-color:#087f8c}
+body.reduce button.r24-loading::after{animation:r681-pulse 1.35s ease-in-out infinite}
+@keyframes r681-pulse{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){button.r24-feedback::after{animation:none!important;border-top-color:#087f8c}}
 
 /* R68.4 — responsive teleconsultation. Only the active-call dialog is enlarged. */

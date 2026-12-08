@@ -15,32 +15,49 @@
  <div class="mmt-flow"><svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="mmtFlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#43b6cb" stop-opacity="0"/><stop offset=".65" stop-color="#279bb6" stop-opacity=".9"/><stop offset="1" stop-color="#e8ffff"/></linearGradient></defs><path d="M34 186 Q29 101 106 47 Q141 24 175 23 M366 219 Q369 295 300 344 Q272 364 238 375" fill="none" stroke="url(#mmtFlow)" stroke-width="4.5" stroke-linecap="round"/><path d="M44 249 Q59 305 119 337 M357 153 Q340 100 286 67" fill="none" stroke="#3e9bb6" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/><circle cx="175" cy="23" r="3.5" fill="#56b6cb"/><circle cx="238" cy="375" r="3" fill="#56b6cb"/></svg></div>
  <div class="mmt-sparks"><svg viewBox="0 0 400 400" fill="#218aa5" aria-hidden="true"><circle cx="72" cy="77" r="2.6"/><circle cx="314" cy="68" r="2"/><circle cx="365" cy="248" r="2.7"/><circle cx="113" cy="350" r="2"/><circle cx="39" cy="239" r="1.7"/><circle cx="260" cy="28" r="1.8"/><circle cx="297" cy="354" r="1.7"/></svg></div>
  <div class="mmt-logo-motion"><img class="mmt-logo" src="${logo}" alt="" width="379" height="450" decoding="async"></div></div>`;
+ const progress=document.createElement('span');progress.className='mmt-progress';
+ const mark=document.createElement('span');mark.className='mmt-progress-mark';
+ const label=document.createElement('span');progress.append(mark,label);root.append(progress);
  const status=document.createElement('span');status.className='mmt-splash-sr';status.setAttribute('role','status');status.setAttribute('aria-live','polite');document.body.append(root,status);
  const nativeBoot=mode==='app'&&window.AndroidVoice?.nativeOrbitalSplash?.()===true;
- const nativeLogin=nativeBoot&&typeof window.AndroidVoice?.loginSplashBegin==='function'&&typeof window.AndroidVoice?.loginSplashEnd==='function';
- let loginCount=0,loginActive=false,loginId=0,loginStarted=0,loginTimer=0;
+ const nativeLogin=nativeBoot&&typeof window.AndroidVoice?.loginSplashBegin==='function'&&typeof window.AndroidVoice?.loginSplashEnd==='function'&&typeof window.AndroidVoice?.loginSplashPainted==='function';
+ let loginCount=0,loginActive=false,loginId=0,loginStarted=0,loginTimer=0,nativePainted=false,paintPoll=0,paintPromise=Promise.resolve();
  let boot=!nativeBoot,bootTimer=0,finishTimer=0,delay=0,visible=false,serial=0;const pending=new Set();
  let bootStarted=null, profileStill=false; const minBoot=Math.max(0,Math.min(3000,Number(script?.dataset.minBoot ?? 3000)||0));
  const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
  let bootReady=false;
- const reduced=()=>!!motion?.matches||(!boot&&profileStill);
- const applyStill=()=>root.classList.toggle('mmt-still',reduced());
+ const reduced=()=>!!motion?.matches;
+ const applyStill=()=>{
+  root.classList.toggle('mmt-still',reduced());
+  root.classList.toggle('mmt-soft-progress',profileStill);
+ };
+ const updateStatus=()=>{
+  const message=spanish()?'Cargando…':'Loading…';
+  if(label.textContent!==message)label.textContent=message;
+  if(status.textContent!==message)status.textContent=message;
+ };
  const spanish=()=>!document.documentElement.lang.toLowerCase().startsWith('en');
  function inTopLayer(){if(typeof root.showPopover==='function'){if(!root.hasAttribute('popover'))root.setAttribute('popover','manual');try{if(!root.matches(':popover-open'))root.showPopover();return;}catch(_){root.removeAttribute('popover');}}const dialogs=[...document.querySelectorAll('dialog[open]')];const parent=dialogs[dialogs.length-1]||document.body;if(root.parentNode!==parent)parent.append(root);}
- function paint(){const active=boot||(!nativeLogin&&loginActive)||(!loginActive&&pending.size>0);clearTimeout(delay);delay=0;if(!active){visible=false;root.classList.remove('mmt-visible');status.textContent='';const epoch=++serial;setTimeout(()=>{if(epoch!==serial||visible)return;try{if(root.matches(':popover-open'))root.hidePopover();}catch(_){}if(root.parentNode!==document.body)document.body.append(root);},190);return;}
-  root.classList.toggle('mmt-boot',boot);root.classList.toggle('mmt-login',loginActive&&!nativeLogin);root.classList.toggle('mmt-operation',!boot&&!loginActive);applyStill();
-  const show=()=>{if(!boot&&!pending.size&&!loginActive)return;serial++;inTopLayer();visible=true;root.classList.add('mmt-visible');status.textContent=spanish()?'Procesando…':'Working…';};
+ function paint(){const active=boot||(!nativePainted&&loginActive)||(!loginActive&&pending.size>0);clearTimeout(delay);delay=0;if(!active){visible=false;root.classList.remove('mmt-visible');status.textContent='';const epoch=++serial;setTimeout(()=>{if(epoch!==serial||visible)return;try{if(root.matches(':popover-open'))root.hidePopover();}catch(_){}if(root.parentNode!==document.body)document.body.append(root);},190);return;}
+  root.classList.toggle('mmt-boot',boot);root.classList.toggle('mmt-login',loginActive&&!nativePainted);root.classList.toggle('mmt-operation',!boot&&!loginActive);applyStill();
+  const show=()=>{if(!boot&&!pending.size&&!loginActive)return;serial++;inTopLayer();visible=true;root.classList.add('mmt-visible');updateStatus();};
   if(boot||visible||loginActive)show();else delay=setTimeout(show,180);
  }
  function begin(){const id=Symbol();pending.add(id);paint();let ended=false;return()=>{if(ended)return;ended=true;pending.delete(id);paint();};}
  function beginLogin(){
   clearTimeout(loginTimer);loginCount++;
-  if(!loginActive){loginActive=true;loginStarted=performance.now();loginId++;if(nativeLogin)window.AndroidVoice.loginSplashBegin(loginId);}
+  if(!loginActive){loginActive=true;loginStarted=performance.now();loginId++;nativePainted=false;
+   const id=loginId;clearInterval(paintPoll);
+   if(nativeLogin){try{window.AndroidVoice.loginSplashBegin(id);}catch(_){}
+    paintPoll=setInterval(()=>{if(!loginActive||id!==loginId){clearInterval(paintPoll);return;}try{if(window.AndroidVoice.loginSplashPainted(id)){nativePainted=true;clearInterval(paintPoll);paint();}}catch(_){}},40);
+   }
+   paintPromise=new Promise(resolve=>{let done=false;const ready=()=>{if(!done){done=true;resolve();}};requestAnimationFrame(()=>requestAnimationFrame(ready));setTimeout(ready,250);});
+  }
   paint();let ended=false;
-  return()=>{if(ended)return;ended=true;if(loginCount===0)return;loginCount--;if(loginCount)return;
-   const finish=()=>{if(loginCount||!loginActive)return;if(nativeLogin)window.AndroidVoice.loginSplashEnd(loginId);loginActive=false;paint();};
-   if(nativeLogin||reduced())finish();else loginTimer=setTimeout(finish,Math.max(0,3000-(performance.now()-loginStarted)));
-  };
+  const end=()=>{if(ended)return;ended=true;if(loginCount===0)return;loginCount--;if(loginCount)return;
+   const finish=()=>{if(loginCount||!loginActive)return;if(nativeLogin)try{window.AndroidVoice.loginSplashEnd(loginId);}catch(_){}clearInterval(paintPoll);loginActive=false;nativePainted=false;paint();};
+   if(nativePainted||reduced())finish();else loginTimer=setTimeout(finish,Math.max(0,3000-(performance.now()-loginStarted)));
+  };end.painted=paintPromise;return end;
  }
  function track(p){const end=begin();return Promise.resolve(p).finally(end);}
  function ready(){if(!boot)return;bootReady=true;clearTimeout(finishTimer);
@@ -51,7 +68,7 @@
  }
  const onMotion=()=>{applyStill();if(boot&&bootReady&&reduced())ready();};
  if(motion?.addEventListener)motion.addEventListener('change',onMotion);else motion?.addListener?.(onMotion);
- window.MMTSplash=Object.freeze({begin,beginLogin,track,ready,setStill(value){profileStill=!!value;onMotion();}});
+ window.MMTSplash=Object.freeze({begin,beginLogin,track,ready,setStill(value){profileStill=!!value;onMotion();if(visible)updateStatus();}});
  // A failed script must never leave a permanent splash over the interface.
  if(boot)bootTimer=setTimeout(()=>{if(bootStarted===null)bootStarted=performance.now()-minBoot;ready();},20000);paint();
  // Give the mobile compositor a real visible frame before timing the intro.
@@ -59,5 +76,5 @@
  requestAnimationFrame(()=>requestAnimationFrame(startClock));
  setTimeout(startClock,1200);
  if(mode!=='app')document.addEventListener('DOMContentLoaded',ready,{once:true});
- window.addEventListener('pagehide',()=>{boot=false;clearTimeout(bootTimer);clearTimeout(finishTimer);pending.clear();clearTimeout(loginTimer);if(nativeLogin&&loginActive)window.AndroidVoice.loginSplashEnd(loginId);loginActive=false;loginCount=0;paint();});
+ window.addEventListener('pagehide',()=>{boot=false;clearTimeout(bootTimer);clearTimeout(finishTimer);pending.clear();clearTimeout(loginTimer);clearInterval(paintPoll);if(nativeLogin&&loginActive)window.AndroidVoice.loginSplashEnd(loginId);loginActive=false;loginCount=0;paint();});
 })();

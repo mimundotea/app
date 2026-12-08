@@ -1,0 +1,23 @@
+MI MUNDO TEA · 1.0.13 R70.32
+
+ANDROID
+
+La APK de prueba sirve para instalaciones nuevas. Para actualizar una instalación y conservar sus datos, abre FIRMAR_APK_ANDROID.bat en Windows. Selecciona la APK que ya está instalada y la clave original. El ZIP incluye la APK nueva sin firma. El asistente verifica el certificado anterior y la versión antes de guardar la APK firmada en dist\android.
+
+El acceso con Google se abre en la pestaña de autenticación del navegador. Una vez verificada la cuenta, vuelve a Mi Mundo TEA. En navegadores que requieren interacción para abrir una app, la página ofrece Abrir Mi Mundo TEA.
+
+WEB OFICIAL
+
+Publica el contenido de GITHUB_WEB en la carpeta que GitHub Pages publica en https://mimundotea.github.io/app/. La página google-callback.html también se usa para completar el acceso desde Android. La dirección autorizada en Google Cloud sigue siendo https://mimundotea.github.io/app/google-callback.html. El navegador vuelve a la misma pestaña y muestra el panel del perfil validado. Si es el primer acceso, muestra la selección de perfil o la vinculación de la cuenta.
+
+WINDOWS
+
+El ejecutable portable para Windows x64 se entrega junto al ZIP. El proyecto también incluye COMPILAR_WINDOWS.bat para generar los ejecutables desde el código fuente.
+
+INGLÉS Y CARGA
+
+Selecciona English desde el selector Idioma. El banco de Ryan incluye 729 locuciones para el vocabulario y las actividades. En Android y Windows están incluidas en la descarga. El banco para Web está en GITHUB_WEB. Los textos personalizados pueden usar una voz inglesa del dispositivo.
+
+El indicador pequeño muestra Cargando o Loading mientras espera la operación. Con la reducción de movimiento del perfil usa un pulso leve. Si el dispositivo tiene activada la reducción de movimiento del sistema, muestra el estado sin animación.
+
+Se verificaron el flujo simulado de Google en navegador y el retorno de Android a la app, las locuciones incluidas y los estados del loader. La APK está compilada y verificada con firma de prueba. Queda por confirmar el acceso de Google con una cuenta real después de publicar la web y probar la APK en un teléfono.

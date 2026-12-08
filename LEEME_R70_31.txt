@@ -1,0 +1,9 @@
+MI MUNDO TEA R70.31
+
+Android: versionCode 122. Splash inicial conservado; reloj del splash no depende del foco del teclado, solo de la visibilidad. La interfaz web mantiene el splash de respaldo hasta confirmar primer fotograma nativo. La validacion empieza despues de ceder un fotograma al compositor.
+Ingles: 121 nuevas expresiones del catalogo R53, total previsto 729 locuciones Ryan. El ZIP incluye las 608 anteriores; las nuevas se generan automaticamente durante COMPILAR_ANDROID.bat o COMPILAR_WINDOWS.bat usando el modelo Ryan local existente o descargado por el compilador. No se usa un servidor en tiempo de ejecucion. La web GitHub plana conserva los 608 MP3 existentes y recurre a una voz local para los nuevos textos; no se incluyen MP3 que aun no se han generado. Si no hay voz local inglesa, la app informa el problema.
+Voz de respaldo: voz inglesa local instalada, incluso si el nombre del proveedor no revela genero. Se conserva Ryan para textos grabados. Nuevo boton de prueba de palabras y numeros en configuracion de voz.
+No se modificaron Supabase, Apps Script, SQL ni el identificador Android. Se requiere misma firma para actualizar.
+No se ha compilado una APK ni ejecutado en dispositivo fisico en este entorno.
+Audio: 102 grabaciones muy breves existentes protegidas con silencio de entrada y salida; sincronizacion labial recalculada. El generador de compilacion aplica la misma proteccion a los nuevos WAV breves.
+Pruebas realizadas: Java del reloj de fotogramas, comprobacion de sintaxis JS, simulacion Chromium movil de la confirmacion del primer fotograma y del respaldo, auditoria del indice y los archivos de voz incluidos. 121 locuciones pendientes de generacion local durante compilacion. No se ha realizado prueba fisica ni compilacion completa Android/Windows.
