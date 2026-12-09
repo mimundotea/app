@@ -1,0 +1,9 @@
+R70.44 — FICHA Y BITÁCORA DEL NIÑO
+1. Desplegar SUPABASE/index.ts completo en la Edge Function mimundotea.
+2. Publicar WEB/ o el ZIP web completo en GitHub Pages. Recargar una vez.
+3. Ajustes y cuenta > Fichas infantiles > abrir ficha existente.
+Guardar campos personalizados (hasta 16 por ficha), añadir registros con campos propios, filtrar bitácora y abrir impresión.
+Foto y bitácora son opcionales al imprimir; el navegador permite guardar PDF.
+No hay migración SQL: se usan los documentos JSON existentes de ChildSheetsR42 y ChildNotesR42.
+Se conserva sw.js R70.43, permisos y flujo de creación/asignación R70.42. El formulario de creación administrativa no se modifica en esta versión.
+No se ha desplegado ni verificado con cuentas reales.
