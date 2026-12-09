@@ -1,0 +1,24 @@
+MI MUNDO TEA — R70.43 OPTIMIZACIÓN WEB / GITHUB PAGES
+Base: R70.42 fichas infantiles. Único cambio de código: sw.js.
+1. Reemplazar sw.js en la raíz publicada de GitHub Pages (carpeta app).
+2. No modificar Supabase, la Edge Function, SQL, ni las aplicaciones instaladas.
+3. Después del despliegue, abrir la web y la aplicación normalmente; el navegador
+   detectará la nueva versión del service worker al comprobar actualizaciones.
+   Evitar recargas repetidas. Si el navegador sigue usando la versión anterior,
+   comprobar el service worker desde las herramientas de desarrollo del navegador.
+4. No es necesario borrar los datos locales ni el almacenamiento del navegador.
+
+Cambios: instalación sin descargas masivas (antes 27 + 1057 archivos); recursos
+bajo demanda; reutilización de imágenes y voces previamente almacenadas; máximo
+4 solicitudes simultáneas gestionadas por el service worker; deduplicación;
+caché HTTP normal; espera conforme a Retry-After ante HTTP 429, persistida
+en caché; recuperación desde caché si existe el recurso. OAuth, Supabase,
+manifiesto de actualización y solicitudes Range se mantienen fuera del control.
+
+Limitaciones: el primer acceso antes de que el service worker controle la página,
+las solicitudes excluidas y los límites impuestos por GitHub no se pueden
+garantizar desde la aplicación. Los recursos no utilizados anteriormente requieren
+internet para la primera descarga. No se cambia el formulario de fichas R70.42.
+Pruebas: sintaxis Node, simulación de service worker (instalación, caché,
+concurrencia, deduplicación, 429, reinicio y rutas excluidas), integridad ZIP.
+No se realizó despliegue ni prueba en GitHub Pages real.
