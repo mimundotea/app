@@ -1,0 +1,32 @@
+MI MUNDO TEA R70.42 — FICHAS INFANTILES COMPARTIDAS
+1. En Supabase, guardar una copia de index.ts R70.37. Reemplazar por el
+   index.ts R70.42 adjunto y publicar (Deploy updates). Mantener secretos.
+2. Publicar carpeta plana de la web completa en GitHub Pages o reemplazar
+   los cinco archivos web del ZIP de actualización. Recargar la web.
+3. Entrar a Ajustes y cuenta > Fichas infantiles. Si está en Espacio
+   infantil, abrir primero Ajustes del cuidador / Configurar herramientas.
+   El cuidador crea una ficha para un perfil infantil existente; el
+   profesional puede crearla para un vínculo activo. No se crea un duplicado
+   de la misma ficha para ese perfil dentro de la misma cuenta cuidadora.
+4. Guardar datos, foto opcional autorizada y registrar actividades,
+   observaciones y tareas futuras. Los registros conservan fecha y autor.
+5. El cuidador autoriza acceso completo de administradores, técnicos con
+   permiso support y asistentes vinculados a profesionales activos.
+   Sin ese permiso, administradores y técnicos con support+settings pueden
+   consultar datos administrativos mínimos y solicitar reasignaciones.
+   Solo el cuidador aprueba o rechaza. Al aprobar un reemplazo se revoca
+   el vínculo anterior y la nueva ficha conserva su historial compartido.
+   Los expedientes profesionales privados anteriores (módulo separado)
+   no se transfieren automáticamente.
+6. Foto comprimida a JPEG y guardada en tabla privada ya existente.
+   El módulo no almacena las fichas en localStorage ni las envía a terceros.
+   El cuidador puede eliminar la ficha, su foto y registros compartidos.
+   No se transfiere la información de perfiles locales al servidor de
+   forma automática: la creación de ficha es explícita.
+7. No requiere nuevo SQL si se usa el esquema mmt_r70 instalado de R70.37.
+   Límites: 50 fichas por cuidador y 500 anotaciones por ficha, dentro
+   del límite global de filas de la arquitectura anterior.
+   Revisar política de privacidad, consentimiento, retención y seguridad
+   antes de incorporar datos reales de menores.
+Pruebas locales: sintaxis JS/TS, 25 comprobaciones de reglas con datos
+simulados; no se ha desplegado ni probado con cuentas/Supabase reales.

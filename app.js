@@ -1683,6 +1683,7 @@ function r42Api(action_1) {
     });
 }
 function r42Lock(remote = true) {
+    if(document.getElementById('r42ChildSheets')?.open)document.getElementById('r42ChildSheets').close();
     r724Cancel();
     r67StopBackground();r65Clear();r65Inbox=[];r65InboxSession=null;r65InboxAt=0; r64Clear();r62CancelHold();r62AdultOpen=false;r62PinFailures=0;r62PinLockedUntil=0; r62Owner='';r62Page=0;r62Category='Inicio';clearTimeout(r62CloudTimer);
     const old = r42Session;
@@ -4971,7 +4972,7 @@ function r51OpenGear() {
     if (d.open)
         return;
     const row = (label, action, icon) => `<button type="button" class="outline r51-option" data-r51-option="${action}"><span aria-hidden="true">${icon}</span><strong>${label}</strong></button>`;
-    d.innerHTML = `<div class="r51-gear-head"><h2 id="r51GearTitle">${t('Ajustes y cuenta', 'Settings and account')}</h2><button type="button" class="outline" data-r51-option="close" aria-label="${t('Cerrar', 'Close')}">✕</button></div><p class="r51-account-label">${esc(u.name)} · ${esc(r61RoleLabel(u))}</p><div class="r51-options">${row(t('Inicio','Home'),'home','⌂')}${u.role==='caregiver'?row(t('Vinculaciones','Links'),'links','↔'):''}${r48Workspace(u) ? row(t('Espacio infantil', 'Child space'), 'child', '⌂') + row(u.role==='professional'?t('Configurar herramientas','Configure tools'):t('Ajustes del cuidador', 'Caregiver settings'), 'parent', '⚙') : ''}${u.role==='professional'?row(t('Gestionar pictogramas','Manage pictograms'),'pictograms','▦'):''}${u.role === 'admin' ? row(t('Panel profesional', 'Professional panel'), 'professional', '✚') + row(t('Usuarios', 'Users'), 'management', '▤') + row(t('Enviar mensajes','Send messages'),'send','✉') : ''}${row(u.role === 'professional' ? t('Vinculaciones y materiales', 'Links and materials') : t('Mi cuenta', 'My account'), 'account', '●')}${u.role!=='admin'?row(t('Audio y videollamadas','Audio and video calls'),'calls','☎'):''}${row(t('Soporte técnico','Technical support'),'support','✉')}${row(t('Notificaciones', 'Notifications'), 'inbox', '♧')}${row(t('Manual de uso','User manual'),'manual','▤')}${row(t('Contacto y aportes', 'Contact and contributions'), 'contact', '♡')}${row(t('Ver bienvenida', 'See welcome'), 'splash', '✦')}${row(t('Actualizar datos', 'Refresh data'), 'refresh', '↻')}${row(t('Cerrar sesión', 'Sign out'), 'logout', '↪')}</div><div class="r51-lang"><label>${t('Idioma', 'Language')}<select id="r51Language"><option value="es">Español</option><option value="en">English</option></select></label><button type="button" class="outline" data-r51-option="voice">${t('Probar voz', 'Test voice')}</button></div><p class="muted">${t('Las opciones corresponden a tu cuenta. Cierra sesión si compartes el dispositivo.', 'Options depend on your account. Sign out on shared devices.')}</p>`;
+    d.innerHTML = `<div class="r51-gear-head"><h2 id="r51GearTitle">${t('Ajustes y cuenta', 'Settings and account')}</h2><button type="button" class="outline" data-r51-option="close" aria-label="${t('Cerrar', 'Close')}">✕</button></div><p class="r51-account-label">${esc(u.name)} · ${esc(r61RoleLabel(u))}</p><div class="r51-options">${row(t('Inicio','Home'),'home','⌂')}${role!=='child'?row(t('Fichas infantiles','Child records'),'childsheets','▤'):''}${u.role==='caregiver'?row(t('Vinculaciones','Links'),'links','↔'):''}${r48Workspace(u) ? row(t('Espacio infantil', 'Child space'), 'child', '⌂') + row(u.role==='professional'?t('Configurar herramientas','Configure tools'):t('Ajustes del cuidador', 'Caregiver settings'), 'parent', '⚙') : ''}${u.role==='professional'?row(t('Gestionar pictogramas','Manage pictograms'),'pictograms','▦'):''}${u.role === 'admin' ? row(t('Panel profesional', 'Professional panel'), 'professional', '✚') + row(t('Usuarios', 'Users'), 'management', '▤') + row(t('Enviar mensajes','Send messages'),'send','✉') : ''}${row(u.role === 'professional' ? t('Vinculaciones y materiales', 'Links and materials') : t('Mi cuenta', 'My account'), 'account', '●')}${u.role!=='admin'?row(t('Audio y videollamadas','Audio and video calls'),'calls','☎'):''}${row(t('Soporte técnico','Technical support'),'support','✉')}${row(t('Notificaciones', 'Notifications'), 'inbox', '♧')}${row(t('Manual de uso','User manual'),'manual','▤')}${row(t('Contacto y aportes', 'Contact and contributions'), 'contact', '♡')}${row(t('Ver bienvenida', 'See welcome'), 'splash', '✦')}${row(t('Actualizar datos', 'Refresh data'), 'refresh', '↻')}${row(t('Cerrar sesión', 'Sign out'), 'logout', '↪')}</div><div class="r51-lang"><label>${t('Idioma', 'Language')}<select id="r51Language"><option value="es">Español</option><option value="en">English</option></select></label><button type="button" class="outline" data-r51-option="voice">${t('Probar voz', 'Test voice')}</button></div><p class="muted">${t('Las opciones corresponden a tu cuenta. Cierra sesión si compartes el dispositivo.', 'Options depend on your account. Sign out on shared devices.')}</p>`;
     const lang = d.querySelector('#r51Language');
     lang.value = r30Lang;
     lang.onchange = () => { d.close(); $('#r30Language').value = lang.value; r30SetLanguage(lang.value); };
@@ -5023,6 +5024,7 @@ function r51InstallGear() {
         if (a==='account'||a==='management'||a==='send'){
             r52OpenPage(a==='management'?'users':a==='send'?'messages':r42Session.user.role==='professional'?'links':'account');return;
         }
+        if(a==='childsheets'){window.r42OpenChildSheets?.();return;}
         if(a==='pictograms'){r719Pictograms();return;}
         if(a==='calls'||a==='support'){r710OpenCalls(null,a==='support'?'support':'care');return;}
         if(a==='refresh'){r52FetchPage(true);r44Check();return;}
@@ -5067,7 +5069,7 @@ save();
 render();
 refreshNativeVoices();
 if (!window.AndroidVoice && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-    navigator.serviceWorker.register('./sw.js?r=70.27-multimedia').catch(() => { });
+    navigator.serviceWorker.register('./sw.js?r=70.42-child-sheets').catch(() => { });
 r14Init();
 function r25Unavailable(id, code) {
     if (!r25Active || r25Active.id !== id || r25Active.profile !== P().id || !r18Id.test(id) || !(r19Child() || r18Adult()))
