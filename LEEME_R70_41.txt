@@ -1,0 +1,2 @@
+R70.41 — Firma del desarrollador en PDF
+Desarrollado por Alejandro Silva en todas las hojas. Créditos de terceros secundarios solo cuando se usan sus recursos. Reemplazar app.html, sw.js y pictogram-print-r40.js en GitHub Pages. No cambiar Supabase ni recompilar. Se conserva la licencia de las imágenes.

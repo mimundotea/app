@@ -1,4 +1,4 @@
-/* Mi Mundo TEA R70.40 — local A4 pictogram printing */
+/* Mi Mundo TEA R70.41 — local A4 pictogram printing */
 (() => {
   'use strict';
   const tr=(es,en)=>r42T(es,en), limit=120, pageSize=24;
@@ -31,6 +31,11 @@
       const out=doc.createElement('img');
       out.src=new URL(typeof r58LocalImage==='function'?r58LocalImage(im.getAttribute('src')):im.getAttribute('src'),document.baseURI).href;
       out.alt=label(w);out.loading='eager';out.decoding='async';out.referrerPolicy='no-referrer';
+      // Only credit the resources actually used by this image.
+      const actual=w.rPicSource||w;
+      if(actual.catalogId||String(actual.id).startsWith('library-')||t.content.querySelector('.catalog-attribution')||/^https:\/\/static\.arasaac\.org\//i.test(out.src))out.dataset.credit='arasaac';
+      else if(/(?:\/pic-[a-zA-Z0-9_-]+\.png|\/media\/pictogramas-r53\/[a-zA-Z0-9_-]+\.png)(?:[?#]|$)/i.test(out.src))out.dataset.credit='noto';
+
       return out;
     }
     const out=doc.createElement('span');out.className='print-emoji';out.textContent=span?.textContent||w.icon||label(w);return out;
@@ -51,10 +56,11 @@
       for(let p=0;p<pages;p++){
         const section=node('section',null,'print-page'), head=node('header',null,'print-head');
         head.append(node('strong','Mi Mundo TEA'),node('span',tr('Pictogramas','Pictograms')+' · '+(p+1)+' / '+pages));section.append(head);
-        const grid=node('div',null,'print-grid');
+        const grid=node('div',null,'print-grid'), credits=new Set();
         grid.style.setProperty('--cols',cols);grid.style.setProperty('--rows',rows);
         for(const w of items.slice(p*capacity,(p+1)*capacity)){
           const card=node('div',null,'print-card'), visual=node('div',null,'print-visual'), g=graphic(w,d);
+          if(g.dataset.credit)credits.add(g.dataset.credit);
           visual.append(g);card.append(visual);
           if(withLabels)card.append(node('div',label(w),'print-label'));
           if(g.tagName==='IMG'){
@@ -67,7 +73,13 @@
           }
           grid.append(card);
         }
-        section.append(grid,node('footer','ARASAAC: Sergio Palao · Gobierno de Aragón · CC BY-NC-SA 4.0 · arasaac.org/terms-of-use | Noto Emoji: Google y colaboradores · Apache 2.0','print-credit'));d.body.append(section);
+        const footer=node('footer',null,'print-credit');
+        footer.append(node('strong',tr('Desarrollado por Alejandro Silva','Developed by Alejandro Silva'),'print-author'));
+        const attribution=[];
+        if(credits.has('arasaac'))attribution.push('ARASAAC · Sergio Palao · Gobierno de Aragón · CC BY-NC-SA 4.0 · arasaac.org/terms-of-use');
+        if(credits.has('noto'))attribution.push('Noto Emoji · Google · Apache 2.0 · apache.org/licenses/LICENSE-2.0');
+        if(attribution.length)footer.append(node('div',attribution.join(' | '),'print-license'));
+        section.append(grid,footer);d.body.append(section);
       }
       Promise.all(jobs).then(results=>{if(win.closed)return;const failures=results.filter(x=>!x).length;state.textContent=failures?tr('Imágenes no disponibles: ','Unavailable images: ')+failures+'. '+tr('Puedes volver y reintentar.','You can go back and retry.'):tr('Listo. Selecciona Guardar como PDF en el cuadro de impresión.','Ready. Select Save as PDF in the print dialog.');go.disabled=false;});
       win.focus();
@@ -79,12 +91,12 @@
   .print-controls button{font:600 15px Arial;padding:12px 18px;border:1px solid #126c70;background:#126c70;color:white;border-radius:8px;cursor:pointer}.print-controls button:disabled{opacity:.6}
   .print-page{width:186mm;min-height:270mm;margin:12px auto;background:white;padding:0;display:flex;flex-direction:column;box-shadow:0 1px 8px #0002;break-after:page;page-break-after:always}
   .print-head{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #a3b1b5;padding:0 0 3mm;height:12mm;flex:none}.print-head strong{font-size:16pt}.print-head span{font-size:10pt}
-  .print-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:2.5mm;height:244mm;padding:3mm 0;flex:none}
+  .print-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:2.5mm;height:239mm;padding:3mm 0;flex:none}
   .print-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;border:1px dashed #738489;padding:2mm;break-inside:avoid}
   .print-visual{min-height:0;min-width:0;width:100%;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .print-visual img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
   .print-emoji{font-size:36pt;text-align:center;line-height:1.15}.print-label{flex:none;text-align:center;font-size:12pt;font-weight:600;line-height:1.15;overflow-wrap:anywhere;max-width:100%;padding-top:1mm}.print-missing{font-size:10pt;text-align:center}
-  .print-credit{font-size:7pt;line-height:1.25;border-top:1px solid #a3b1b5;padding-top:2mm;min-height:9mm}
+  .print-credit{border-top:1px solid #a3b1b5;padding-top:2mm;min-height:12mm;line-height:1.25;text-align:center}.print-author{display:block;font-size:11pt;font-weight:700}.print-license{font-size:7pt;margin-top:1mm;overflow-wrap:anywhere;color:#45545b}
   .print-page:last-child{break-after:auto;page-break-after:auto}
   @media print{body{background:white;color:#111}.print-controls{display:none!important}.print-page{margin:0;width:auto;min-height:0;box-shadow:none}.print-emoji{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
   @media screen and (max-width:750px){.print-page{margin:8px 0}}`;
