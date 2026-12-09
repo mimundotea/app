@@ -1,0 +1,14 @@
+MI MUNDO TEA R70.40 — IMPRESIÓN DE PICTOGRAMAS
+Web: Comunicar y Biblioteca de pictogramas > Imprimir pictogramas / PDF.
+Seleccione tarjetas, tamaño (6, 12 o 20 por hoja A4), palabras opcionales.
+El botón abre una vista de impresión; espere a que carguen las imágenes y
+pulse Imprimir / Guardar como PDF. En el cuadro del navegador elija
+Guardar como PDF o una impresora. Permita ventanas emergentes si se bloquea.
+Máximo de 120 tarjetas por documento. Las imágenes no disponibles se indican.
+Se conservan los créditos de ARASAAC y Noto Emoji; las fotos personales
+se procesan localmente. No cambie Supabase ni la Edge Function.
+Publicar todos los archivos del ZIP completo o reemplazar los cinco
+archivos de código del ZIP de actualización. Mantener la carpeta plana.
+Recargar la web tras publicar; el service worker tiene un nuevo caché.
+Pruebas: sintaxis JS y módulo aislado en Chromium; selección de 25 tarjetas
+en varias páginas y PDF A4 de 3 páginas. No se probó sesión real ni despliegue.
