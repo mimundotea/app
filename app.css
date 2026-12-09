@@ -1083,3 +1083,34 @@ body.r727-users-mode #r48-management .r52-disclosure{border-radius:8px;box-shado
 
 /* Multimedia R70.27: local dock and visible YouTube mini player */
 .mmt28-dock{position:fixed;z-index:950;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(720px,calc(100% - 24px));box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px #18374c33;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.mmt28-dock strong{grid-column:1/-1;overflow-wrap:anywhere}.mmt28-dock audio{width:100%;min-width:0;height:42px}.mmt28-dock-actions{display:flex;gap:4px}.mmt28-dock-actions button{min-width:42px;min-height:42px;padding:5px}.mmt28-dock-actions [aria-pressed=true]{background:var(--accent);color:white}.mmt28-google{padding:12px 0;border-bottom:1px solid var(--line)}.mmt28-google a{display:inline-block;padding:7px 0}.r18-player.mmt28-mini{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:900;width:min(390px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 8px 24px #18374c33;display:flex;flex-wrap:wrap;gap:5px}.r18-player.mmt28-mini iframe{width:100%;height:230px;min-height:200px;aspect-ratio:auto}.r18-player.mmt28-mini button{font-size:.8rem;min-height:40px;flex:1 1 auto}.r19-music .r19-search-row{grid-template-columns:minmax(0,1fr) auto}.r19-music .r18-result{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.r19-music .r18-result>div{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}.r19-music .r18-result button{flex:0 0 auto}.r19-offline input[type=file]{width:100%;max-width:100%}@media(max-width:700px){.mmt28-dock,.r18-player.mmt28-mini{bottom:calc(78px + env(safe-area-inset-bottom,0px))}.mmt28-dock{grid-template-columns:1fr}.mmt28-dock-actions{justify-content:center}.r18-player.mmt28-mini iframe{height:200px}}body:has(.mmt28-dock) #main{padding-bottom:190px}
+
+/* R70.39 — Ajustes y cuenta: panel lateral, sin modificar acciones ni permisos. */
+dialog#r51GearDialog {
+  position:fixed; inset:0 0 0 auto; margin:0; width:min(390px,100%); max-width:100%;
+  height:100vh; height:100dvh; max-height:100vh; max-height:100dvh;
+  border:0; border-left:1px solid var(--line); border-radius:22px 0 0 22px;
+  padding:0 max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) 16px;
+  box-shadow:-14px 0 45px #183d4633; overscroll-behavior-y:contain;
+  overflow-x:hidden; overflow-y:auto; transform:none;
+}
+dialog#r51GearDialog:not([open]){display:none!important}
+dialog#r51GearDialog[open]{animation:r39DrawerIn .26s cubic-bezier(.2,.75,.25,1) both}
+dialog#r51GearDialog.legacy-dialog[open]{top:0;right:0;bottom:0;left:auto;transform:none}
+dialog#r51GearDialog::backdrop{background:#13333470}
+dialog#r51GearDialog[open]::backdrop{animation:r39BackdropIn .26s ease-out both}
+dialog#r51GearDialog .r51-gear-head{position:sticky;top:0;z-index:2;background:var(--surface);padding:max(16px,env(safe-area-inset-top)) 0 12px;border-bottom:1px solid var(--line)}
+dialog#r51GearDialog .r51-gear-head h2{font-size:1.2rem}
+dialog#r51GearDialog .r51-gear-head button{min-height:44px;border-radius:12px}
+dialog#r51GearDialog .r51-account-label{padding:12px;margin:12px 0 16px;background:var(--accent2);border-radius:12px;font-size:.9rem}
+dialog#r51GearDialog .r51-options{grid-template-columns:minmax(0,1fr);gap:6px}
+dialog#r51GearDialog .r51-option{grid-template-columns:26px minmax(0,1fr);min-height:48px;padding:10px 12px;border-radius:12px;box-shadow:none}
+dialog#r51GearDialog .r51-option:hover{background:var(--accent2)}
+dialog#r51GearDialog [data-r51-option="logout"]{color:#a52b35;margin-top:5px}
+dialog#r51GearDialog .r51-lang{border-top:1px solid var(--line);padding-top:14px;margin-top:18px;flex-wrap:wrap}
+dialog#r51GearDialog .r51-lang label{flex:1 1 120px}
+dialog#r51GearDialog .r51-lang button{max-width:100%}
+dialog#r51GearDialog > .muted{font-size:.82rem}
+@keyframes r39DrawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes r39BackdropIn{from{opacity:0}to{opacity:1}}
+@media(max-width:480px){dialog#r51GearDialog{width:min(390px,calc(100% - 22px));border-radius:16px 0 0 16px}}
+@media(prefers-reduced-motion:reduce){dialog#r51GearDialog[open],dialog#r51GearDialog[open]::backdrop{animation:none}}

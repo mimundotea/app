@@ -1,0 +1,6 @@
+MI MUNDO TEA R70.39 — MENU LATERAL
+Base: web completa R70.38.
+Publicar los cuatro archivos app.html, app.js, app.css y sw.js en la misma carpeta de GitHub Pages, o publicar el ZIP completo.
+El engranaje abre Ajustes y cuenta como panel lateral derecho. Se conserva el acceso por rol, idioma, voz y las acciones existentes.
+No cambiar la Edge Function R70.37 ni las credenciales. No se requiere recompilar para actualizar la web.
+Pruebas: sintaxis JS y panel aislado en Chromium (1280x800, 390x844, 320x568 y 844x390), cierre con X, Escape y clic externo; traduccion y opciones de cuidador. No se probo la sesion real ni se publico la web.

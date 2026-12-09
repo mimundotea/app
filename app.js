@@ -4975,7 +4975,9 @@ function r51OpenGear() {
     const lang = d.querySelector('#r51Language');
     lang.value = r30Lang;
     lang.onchange = () => { d.close(); $('#r30Language').value = lang.value; r30SetLanguage(lang.value); };
+    d.scrollTop = 0;
     d.showModal();
+    $('#r51Gear').setAttribute('aria-expanded', 'true');
 }
 function r51InstallGear() {
     const b = document.createElement('button');
@@ -4984,19 +4986,26 @@ function r51InstallGear() {
     b.className = 'outline';
     b.hidden = true;
     b.setAttribute('aria-haspopup', 'dialog');
+    b.setAttribute('aria-controls', 'r51GearDialog');
+    b.setAttribute('aria-expanded', 'false');
     b.setAttribute('data-r30-preserve', '');
     b.innerHTML = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m10 2-.6 2.5-2 .9-2.3-1.2-2.4 2.4L4 9l-.9 2L1 11.5v3L3.5 15l1 2-1.2 2.3 2.4 2.4L8 20.4l2 .9.5 2.2h3l.6-2.5 2-.9 2.3 1.2 2.4-2.4L19.5 17l.9-2 2.6-.5v-3l-2.5-.6-.9-2 1.2-2.3-2.4-2.4L16 5.4l-2-.9L13.5 2Z"/></svg>';
     $('.topright').append(b);
     b.onclick = r51OpenGear;
-    const d = document.createElement('dialog');
+    const d = $('#r51GearDialog') || document.createElement('dialog');
     d.id = 'r51GearDialog';
     d.setAttribute('aria-labelledby', 'r51GearTitle');
     d.setAttribute('data-r30-preserve', '');
-    document.body.append(d);
+    if (!d.parentNode) document.body.append(d);
     d.addEventListener('click', e => {
         const button = e.target.closest('[data-r51-option]');
-        if (!button)
+        if (!button) {
+            if (e.target === d) {
+                const rect = d.getBoundingClientRect();
+                if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) d.close();
+            }
             return;
+        }
         const a = button.dataset.r51Option;
         if (a === 'voice') {
             r34SpeakSample();
@@ -5043,8 +5052,11 @@ function r51InstallGear() {
             temp.remove();
         }
     });
-    d.addEventListener('close', () => { if (!b.hidden)
-        b.focus(); });
+    d.addEventListener('close', () => {
+        if (d.open) return;
+        b.setAttribute('aria-expanded', 'false');
+        if (!b.hidden && !document.querySelector('dialog[open]')) b.focus();
+    });
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-r52-page],[data-r52-adult]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.r52Page){r52OpenPage(b.dataset.r52Page);return;}if(adult&&r48Workspace()){r52AdultPage=b.dataset.r52Adult;render();window.scrollTo(0,0);}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-r727-edit]');if(!b)return;const group=b.closest('tbody');const editor=group?.querySelector('.r727-editor');if(!editor)return;const open=editor.hidden;document.querySelectorAll('.r727-editor').forEach(x=>x.hidden=true);document.querySelectorAll('[data-r727-edit]').forEach(x=>{x.setAttribute('aria-expanded','false');x.textContent=r42T('Editar','Edit');});r715EditId=open?b.dataset.r727Edit:'';editor.hidden=!open;b.setAttribute('aria-expanded',String(open));b.textContent=open?r42T('Cerrar','Close'):r42T('Editar','Edit');});
